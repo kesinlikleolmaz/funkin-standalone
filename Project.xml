@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+  <meta title="Funkin Standalone" package="dev.funkin.standalone" version="0.1.0" company="Community Project" />
+  <app main="Main" file="FunkinStandalone" path="export" />
+  <window width="1280" height="720" fps="60" background="#101018" hardware="true" vsync="true" />
+  <source path="source" />
+  <assets path="assets" />
+  <haxelib name="lime" />
+  <haxelib name="openfl" />
+  <haxelib name="flixel" />
+  <define name="FLX_NO_DEBUG" />
+  <icon path="assets/images/icon.png" />
+  <android target-sdk-version="33" />
+</project>

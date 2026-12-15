@@ -1,0 +1,65 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Haxe
+        uses: HaxeFoundation/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2" "ndk;25.2.9519653"
+
+      - name: Install Haxe libraries
+        run: |
+          haxelib setup ~/haxelib
+          haxelib install lime --quiet
+          haxelib install openfl --quiet
+          haxelib install flixel --quiet
+          haxelib install hxcpp --quiet
+          haxelib run lime setup android -y || true
+
+      - name: Build APK
+        run: haxelib run lime build android -release
+
+      - name: Find APK
+        id: apk
+        shell: bash
+        run: |
+          APK=$(find export -type f -name '*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "No APK was produced. Build output follows:" 
+            find export -maxdepth 6 -type f | head -n 200 || true
+            exit 1
+          fi
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Funkin-Standalone-Android-APK
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 14
