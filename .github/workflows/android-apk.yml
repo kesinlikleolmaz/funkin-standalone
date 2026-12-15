@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -68,3 +68,15 @@ jobs:
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
           retention-days: 14
+
+      - name: Save APK to apk-build branch
+        run: |
+          cp "${{ steps.apk.outputs.path }}" "$RUNNER_TEMP/Funkin-Standalone.apk"
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan apk-build
+          git rm -rf . > /dev/null
+          cp "$RUNNER_TEMP/Funkin-Standalone.apk" .
+          git add Funkin-Standalone.apk
+          git commit -m "Built APK"
+          git push -f origin apk-build
